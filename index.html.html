@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドキドキ・ルーレット</title>
+<meta name="claude:search" content="ポップでコミカルなロシアンルーレット風パーティーゲーム。実弾の数を1〜6で設定し、順番に引き金を引いてハズレを避ける。紙吹雪や効果音つき。リボルバー型の罰ゲームルーレット、運試しゲームに近い。">
+<style>
+:root{--bg:#fff4e0;--card:#fff;--ink:#2b2d42;--sub:#6c757d;--acc:#e63946;--ok:#2a9d8f;--line:#2b2d42;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1e2c;--card:#2a2c3f;--ink:#f1f1f6;--sub:#a5a8b8;--line:#f1f1f6}}
+:root[data-theme="dark"]{--bg:#1d1e2c;--card:#2a2c3f;--ink:#f1f1f6;--sub:#a5a8b8;--line:#f1f1f6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;min-height:100vh;display:flex;justify-content:center;overflow-x:hidden}
+main{width:100%;max-width:460px;padding:16px}
+h1{text-align:center;font-size:28px;margin:4px 0}
+.sub{text-align:center;color:var(--sub);font-size:13px;margin:0 0 8px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 5px 0 var(--line)}
+label.t{display:block;font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.num{flex:1;min-width:44px;height:48px;border:3px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer}
+.num.on{background:var(--acc);color:#fff}
+.num.on.p{background:var(--ok)}
+input[type=text]{width:100%;padding:10px;margin:4px 0;border:3px solid var(--line);border-radius:12px;font-size:16px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}
+.btn{width:100%;height:58px;border:3px solid var(--line);border-radius:18px;background:var(--acc);color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--line);font-family:inherit}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn:disabled{opacity:.5}
+.btn.alt{background:var(--card);color:var(--ink)}
+.hide{display:none}
+.hero svg{width:100%;height:auto;display:block}
+.who{text-align:center;font-size:22px;font-weight:800}
+.who span{color:var(--acc)}
+.info{display:flex;justify-content:space-around;font-size:14px;color:var(--sub);margin:6px 0}
+.stage{position:relative;width:min(80vw,320px);margin:8px auto}
+.stage svg{width:100%;display:block;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.ptr{position:absolute;left:50%;top:-10px;width:0;height:0;transform:translateX(-50%);border:14px solid transparent;border-top:24px solid var(--acc);filter:drop-shadow(0 2px 0 var(--line))}
+.ch{fill:#2b2d42;stroke:#6c757d;stroke-width:6;transition:fill .2s}
+.ch.safe{fill:#74c69d}.ch.bang{fill:#e63946}.ch.rev{fill:#e63946;opacity:.55}
+#hist{list-style:none;padding:0;margin:0;font-size:14px;max-height:140px;overflow-y:auto}
+#hist li{padding:4px 0;border-bottom:1px dashed var(--sub)}
+.bubble{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(0);font-size:68px;font-weight:900;color:#fff;background:var(--acc);border:5px solid #2b2d42;border-radius:30px;padding:8px 28px;z-index:10;pointer-events:none;text-shadow:3px 3px 0 #2b2d42}
+.bubble.safe{background:var(--ok)}
+.bubble.go{animation:pop 1.2s ease forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}25%{transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}75%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.shake{animation:sh .5s}
+@keyframes sh{0%,100%{transform:none}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-7px,-5px)}80%{transform:translate(6px,5px)}}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:9;animation:fall 1.8s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.res{text-align:center}.res .big{font-size:26px;font-weight:900;margin:6px 0}
+.top{display:flex;justify-content:flex-end}
+.bar{position:sticky;bottom:0;display:flex;flex-direction:column;gap:10px;padding:12px 0 8px;background:var(--bg)}
+.mode{height:auto;padding:16px;display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+.mode small{font-size:13px;font-weight:500}
+.rvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.rvs.c1{grid-template-columns:1fr;max-width:240px;margin-left:auto;margin-right:auto}
+.rv{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--line);opacity:.65}
+.rv.turn{opacity:1;border-color:var(--acc);box-shadow:0 4px 0 var(--acc)}
+.rv .nm{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv svg{width:100%;height:auto;display:block}
+.dots{display:flex;justify-content:center;gap:4px;margin:4px 0}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.dots i.on{background:var(--acc)}
+.rv .pr{font-size:13px;color:var(--sub)}
+.rv.jolt{animation:sh .4s}
+.rv.hit{background:#e63946;opacity:1}
+.rv.hit .pr,.rv.hit .nm{color:#fff}
+#hint2{text-align:center;min-height:22px;font-size:14px;color:var(--sub);margin:4px 0 10px}
+main.wide{max-width:640px}
+.g2{display:flex;gap:10px;align-items:stretch}
+.g2 .rvs,.g2 .rvs.c1{flex:1;margin:0;max-width:none}
+.rvs.none .rv{opacity:1}
+.fire{width:88px;height:auto;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:22px;line-height:1.2;padding:8px 4px}
+.fire small{font-size:12px;font-weight:600;word-break:break-all}
+.snd{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:4px 12px;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="app">
+  <div class="top"><button class="snd" id="snd">🔊 音 ON</button></div>
+
+  <section id="s-menu">
+    <h1>ドキドキ・ルーレット</h1>
+    <p class="sub">モードをえらんでね</p>
+    <button class="btn mode" id="m1"><span>🔫 クラシックモード</span><small>1丁のリボルバーを順番に回す</small></button>
+    <button class="btn mode" id="m2" style="background:var(--ok)"><span>💥 ふえる弾丸モード</span><small>全員にリボルバー1丁ずつ。撃つたびに弾が増える!</small></button>
+  </section>
+
+  <section id="s-setup" class="hide">
+    <h1>ドキドキ・ルーレット</h1>
+    <p class="sub">6つの薬室のどこかにハズレが入っているよ</p>
+    <div class="hero card"><svg viewBox="0 0 420 270" aria-label="リボルバーのイラスト"><g stroke="#2b2d42" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M135 122 L108 128 Q62 140 46 218 Q44 234 60 234 L98 234 Q112 234 116 220 L158 134 Z" fill="#bc6c25"/><path d="M70 200 L100 196 M76 178 L104 174" stroke="#8a4b12" stroke-width="5" fill="none"/><rect x="215" y="72" width="170" height="42" rx="12" fill="#8d99ae"/><rect x="360" y="56" width="16" height="18" rx="4" fill="#8d99ae"/><path d="M118 66 Q118 56 130 56 L240 56 Q256 56 256 72 L256 118 Q256 136 238 136 L132 136 Q118 136 118 122 Z" fill="#adb5bd"/><rect x="152" y="62" width="88" height="66" rx="14" fill="#ced4da"/><ellipse cx="170" cy="95" rx="9" ry="14" fill="#2b2d42" stroke="none"/><ellipse cx="196" cy="95" rx="9" ry="14" fill="#2b2d42" stroke="none"/><ellipse cx="222" cy="95" rx="9" ry="14" fill="#2b2d42" stroke="none"/><path d="M122 62 L98 40 Q96 34 104 34 L128 36 L140 58 Z" fill="#6c757d"/><path d="M160 136 Q168 184 214 160 L206 136" fill="none"/><path d="M182 140 Q186 160 196 156" fill="none" stroke-width="6"/><circle cx="140" cy="108" r="6" fill="#f4a261" stroke-width="4"/></g></svg></div>
+    <div class="card"><label class="t">💥 ハズレ(実弾)の数</label><div class="row" id="bulRow"></div></div>
+    <div class="card"><label class="t">👥 参加人数</label><div class="row" id="plRow"></div><div id="names" style="margin-top:8px"></div></div>
+    <div class="card">
+      <div class="chk"><input type="checkbox" id="showRem"><label for="showRem">残りのハズレ数を表示する</label></div>
+    </div>
+    <button class="btn" id="start">ゲームスタート</button>
+    <button class="btn alt" id="back1" style="margin-top:12px;height:48px;font-size:17px">← モード選択</button>
+  </section>
+
+  <section id="s-game" class="hide">
+    <div class="who">次は <span id="cur"></span> の番</div>
+    <div class="info"><div>残り薬室:<b id="remCh"></b></div><div id="remBulBox">残りハズレ:<b id="remBul"></b></div></div>
+    <div class="stage"><div class="ptr"></div>
+      <svg id="cyl" viewBox="0 0 400 400" aria-label="シリンダー"><g stroke="#2b2d42" stroke-width="8" stroke-linejoin="round"><circle cx="200" cy="200" r="175" fill="#adb5bd"/><circle cx="200" cy="200" r="150" fill="#ced4da" stroke-width="5"/><g id="chs"></g><circle cx="200" cy="200" r="22" fill="#8d99ae"/><circle cx="200" cy="200" r="8" fill="#f4a261" stroke-width="4"/></g></svg>
+    </div>
+    <button class="btn" id="pull">🔫 引き金を引く</button>
+    <div class="card"><label class="t">📜 履歴</label><ul id="hist"></ul></div>
+    <button class="btn alt" id="toMenu" style="height:48px;font-size:17px">🏠 メインメニューにもどる</button>
+  </section>
+
+  <section id="s-result" class="hide">
+    <div class="card res">
+      <div style="font-size:44px">🎉</div>
+      <div class="big"><span id="loser"></span> が当たり!</div>
+      <p id="stats" class="sub"></p>
+      <div class="stage" style="width:min(50vw,190px)"><svg id="cyl2" viewBox="0 0 400 400"><g stroke="#2b2d42" stroke-width="8"><circle cx="200" cy="200" r="175" fill="#adb5bd"/><circle cx="200" cy="200" r="150" fill="#ced4da" stroke-width="5"/><g id="chs2"></g><circle cx="200" cy="200" r="22" fill="#8d99ae"/></g></svg></div>
+      <p class="sub">赤い穴がハズレの位置でした</p>
+    </div>
+    <div class="bar"><button class="btn" id="again">🔁 もう一度遊ぶ</button><button class="btn alt" id="toSetup">🏠 メインメニュー</button></div>
+  </section>
+  <section id="s-setup2" class="hide">
+    <h1>ふえる弾丸モード</h1>
+    <p class="sub">撃つたびに弾が1発ずつ増えていく!</p>
+    <div class="card"><label class="t">👥 参加人数(1〜4人)</label><div class="row" id="plRow2"></div><div id="names2" style="margin-top:8px"></div></div>
+    <div class="card" style="font-size:14px;line-height:1.6">全員にリボルバーが1丁ずつ配られ、最初は6発中1発が実弾(1/6)。撃つ人のリボルバーをタップして選び、右の「撃つ」ボタンで発射します(順番はなし。同じ人が連続で撃ってもOK)。セーフなら、そのリボルバーに弾が1発増えます(2/6 → 3/6 …)。ハズレを引いたら負け!</div>
+    <button class="btn" id="start2">ゲームスタート</button>
+    <button class="btn alt" id="back2" style="margin-top:12px;height:48px;font-size:17px">← モード選択</button>
+  </section>
+
+  <section id="s-game2" class="hide">
+    <div class="who" id="who2"></div>
+    <p class="sub">リボルバーをタップして選び、右の「撃つ」ボタンで発射!</p>
+    <div class="g2"><div class="rvs" id="rvs"></div><button class="btn fire" id="fire2" disabled><span>🔫</span><span>撃つ!</span><small id="fn2">選択してね</small></button></div>
+    <div id="hint2"></div>
+    <button class="btn alt" id="toMenu2" style="height:48px;font-size:17px">🏠 メインメニューにもどる</button>
+  </section>
+
+  <section id="s-result2" class="hide">
+    <div class="card res"><div style="font-size:44px">🎉</div><div class="big"><span id="loser2"></span> が当たり!</div><p id="stats2" class="sub"></p><div id="tbl2" style="text-align:left;font-size:14px"></div></div>
+    <div class="bar"><button class="btn" id="again2">🔁 もう一度遊ぶ</button><button class="btn alt" id="menu2">🏠 メインメニュー</button></div>
+  </section>
+</main>
+<svg width='0' height='0' style='position:absolute' aria-hidden='true'><defs><symbol id='rv' viewBox='0 0 420 270'><g stroke='#2b2d42' stroke-width='7' stroke-linejoin='round' stroke-linecap='round'><path d='M135 122 L108 128 Q62 140 46 218 Q44 234 60 234 L98 234 Q112 234 116 220 L158 134 Z' fill='#bc6c25'/><rect x='215' y='72' width='170' height='42' rx='12' fill='#8d99ae'/><rect x='360' y='56' width='16' height='18' rx='4' fill='#8d99ae'/><path d='M118 66 Q118 56 130 56 L240 56 Q256 56 256 72 L256 118 Q256 136 238 136 L132 136 Q118 136 118 122 Z' fill='#adb5bd'/><rect x='152' y='62' width='88' height='66' rx='14' fill='#ced4da'/><ellipse cx='170' cy='95' rx='9' ry='14' fill='#2b2d42' stroke='none'/><ellipse cx='196' cy='95' rx='9' ry='14' fill='#2b2d42' stroke='none'/><ellipse cx='222' cy='95' rx='9' ry='14' fill='#2b2d42' stroke='none'/><path d='M122 62 L98 40 Q96 34 104 34 L128 36 L140 58 Z' fill='#6c757d'/><path d='M160 136 Q168 184 214 160 L206 136' fill='none'/><path d='M182 140 Q186 160 196 156' fill='none' stroke-width='6'/></g></symbol></defs></svg>
+<div class="bubble" id="bubble"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const POS=[[200,115],[273.6,157.5],[273.6,242.5],[200,285],[126.4,242.5],[126.4,157.5]];
+let cfg={bul:1,pl:2,pl2:2,names:[]},S={},S2={},sound=true,AC=null;
+
+function ac(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}
+function beep(f,d,type,v){if(!sound)return;const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.value=f;g.gain.value=v||.08;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d)}
+function boom(){if(!sound)return;const c=ac();if(!c)return;const n=c.sampleRate*.4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=c.createBufferSource(),g=c.createGain();g.gain.value=.4;s.buffer=b;s.connect(g).connect(c.destination);s.start()}
+
+function pills(el,from,to,key,cls){el.innerHTML='';for(let i=from;i<=to;i++){const b=document.createElement('button');b.className='num'+(cfg[key]===i?' on '+cls:'');b.textContent=i;b.onclick=()=>{cfg[key]=i;(key==='pl2'?buildSetup2:buildSetup)()};el.appendChild(b)}}
+function buildSetup(){
+  pills($('bulRow'),1,6,'bul','');pills($('plRow'),1,6,'pl','p');
+  const box=$('names');const old=[...box.querySelectorAll('input')].map(i=>i.value);box.innerHTML='';
+  for(let i=0;i<cfg.pl;i++){const inp=document.createElement('input');inp.type='text';inp.maxLength=10;inp.placeholder='プレイヤー'+(i+1);inp.value=old[i]||'';box.appendChild(inp)}
+}
+function buildCh(g){g.innerHTML='';POS.forEach((p,i)=>{const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1]);c.setAttribute('r',34);c.setAttribute('class','ch');c.id=g.id+'_'+i;g.appendChild(c)})}
+
+function start(){
+  ac();
+  cfg.names=[...$('names').querySelectorAll('input')].map((e,i)=>e.value.trim()||'プレイヤー'+(i+1));
+  const ch=Array(6).fill(false);const idx=[0,1,2,3,4,5];
+  for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  idx.slice(0,cfg.bul).forEach(i=>ch[i]=true);
+  S={ch,t:0,cur:0,safe:0,busy:false,rot:0,hist:[]};
+  buildCh($('chs'));$('cyl').style.transition='none';$('cyl').style.transform='rotate(0deg)';
+  $('hist').innerHTML='';
+  $('pull').disabled=false;$('app').classList.remove('shake');
+  show('s-game');upd();
+}
+function show(id){window.scrollTo(0,0);$('app').classList.toggle('wide',id==='s-game2');['s-menu','s-setup','s-game','s-result','s-setup2','s-game2','s-result2'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+function upd(){
+  $('cur').textContent=cfg.names[S.cur];
+  $('remCh').textContent=6-S.t;
+  $('remBulBox').classList.toggle('hide',!$('showRem').checked);
+  $('remBul').textContent=S.ch.slice(S.t).filter(Boolean).length;
+}
+function say(txt,safe){const b=$('bubble');b.textContent=txt;b.className='bubble'+(safe?' safe':'');void b.offsetWidth;b.classList.add('go')}
+function confetti(){const cols=['#e63946','#f4a261','#2a9d8f','#ffd166','#4cc9f0','#b5179e'];for(let i=0;i<50;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function log(txt){const li=document.createElement('li');li.textContent=txt;$('hist').prepend(li)}
+
+function pull(){
+  if(S.busy)return;S.busy=true;$('pull').disabled=true;
+  const svg=$('cyl');S.rot-=360;svg.style.transition='transform .7s cubic-bezier(.3,.8,.3,1)';svg.style.transform=`rotate(${S.rot}deg)`;
+  [0,120,240,360,480].forEach(t=>setTimeout(()=>beep(900,.04,'square',.05),t));
+  setTimeout(()=>{
+    const i=S.t,hit=S.ch[i],name=cfg.names[S.cur],el=$('chs_'+i);
+    if(hit){
+      el.classList.add('bang');boom();say('BANG!',false);confetti();$('app').classList.add('shake');
+      log(`${S.t+1}回目:${name} → 💥 BANG!`);
+      S.t++;setTimeout(end,1500);
+    }else{
+      el.classList.add('safe');beep(1400,.08,'square',.1);setTimeout(()=>beep(1800,.12,'triangle',.1),90);say('SAFE!',true);
+      log(`${S.t+1}回目:${name} → ✅ セーフ`);
+      S.safe++;S.t++;S.cur=(S.cur+1)%cfg.pl;
+      setTimeout(()=>{
+        if(S.t>=6){end();return}
+        S.rot-=60;svg.style.transform=`rotate(${S.rot}deg)`;upd();S.busy=false;$('pull').disabled=false;
+      },900);
+    }
+  },800);
+}
+function end(){
+  $('app').classList.remove('shake');
+  S.over=true;
+  $('loser').textContent=cfg.names[S.cur];
+  $('stats').textContent=`セーフ ${S.safe}回 / 全${S.t}ターン / ハズレ ${cfg.bul}発`;
+  buildCh($('chs2'));S.ch.forEach((b,i)=>{if(b)$('chs2_'+i).classList.add('rev')});
+  show('s-result');
+}
+
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊 音 ON':'🔇 音 OFF'};
+$('start').onclick=start;$('pull').onclick=pull;
+$('toMenu').onclick=()=>{if(!S.busy)show('s-menu')};$('again').onclick=start;$('toSetup').onclick=()=>show('s-menu');
+function buildSetup2(){
+  pills($('plRow2'),1,4,'pl2','p');
+  const box=$('names2');const old=[...box.querySelectorAll('input')].map(i=>i.value);box.innerHTML='';
+  for(let i=0;i<cfg.pl2;i++){const inp=document.createElement('input');inp.type='text';inp.maxLength=10;inp.placeholder='プレイヤー'+(i+1);inp.value=old[i]||'';box.appendChild(inp)}
+}
+function start2(){
+  ac();
+  const names=[...$('names2').querySelectorAll('input')].map((e,i)=>e.value.trim()||'プレイヤー'+(i+1));
+  S2={names,n:names.map(()=>1),safe:names.map(()=>0),cur:-1,t:0,busy:false,loser:-1};
+  $('app').classList.remove('shake');$('hint2').textContent='';
+  const g=$('rvs');g.innerHTML='';g.className='rvs c'+names.length;
+  names.forEach((nm,i)=>{
+    const d=document.createElement('div');d.className='rv';d.id='rv'+i;
+    d.innerHTML="<div class='nm'></div><svg viewBox='0 0 420 270'><use href='#rv'/></svg><div class='dots'></div><div class='pr'></div>";
+    d.onclick=()=>select2(i);g.appendChild(d);
+  });
+  show('s-game2');upd2();
+}
+function upd2(){
+  S2.names.forEach((nm,i)=>{
+    const d=$('rv'+i);d.classList.toggle('turn',i===S2.cur);
+    d.querySelector('.nm').textContent=(i===S2.cur?'▶ ':'')+nm;
+    d.querySelector('.dots').innerHTML=Array.from({length:6},(_,k)=>`<i class='${k<S2.n[i]?'on':''}'></i>`).join('');
+    d.querySelector('.pr').textContent=`弾 ${S2.n[i]}/6(${Math.round(S2.n[i]/6*100)}%)`;
+  });
+  $('who2').textContent=S2.cur<0?'撃つ人をえらんでね':'選択中:'+S2.names[S2.cur];
+  $('rvs').classList.toggle('none',S2.cur<0);
+  $('fire2').disabled=S2.cur<0||S2.busy;$('fn2').textContent=S2.cur<0?'選択してね':S2.names[S2.cur];
+}
+function select2(i){if(S2.busy)return;S2.cur=i;beep(700,.05,'triangle',.08);$('hint2').textContent='';upd2()}
+function fire2(){
+  if(S2.busy||S2.cur<0)return;
+  const i=S2.cur;
+  S2.busy=true;$('hint2').textContent='';$('fire2').disabled=true;
+  const d=$('rv'+i);d.classList.add('jolt');
+  [0,100,200,300].forEach(t=>setTimeout(()=>beep(900,.04,'square',.05),t));
+  setTimeout(()=>{
+    d.classList.remove('jolt');
+    const slots=Array(6).fill(false);let k=0;
+    while(k<S2.n[i]){const j=Math.floor(Math.random()*6);if(!slots[j]){slots[j]=true;k++}}
+    const hit=slots[Math.floor(Math.random()*6)];
+    S2.t++;
+    if(hit){
+      d.classList.add('hit');boom();say('BANG!',false);confetti();$('app').classList.add('shake');
+      S2.loser=i;setTimeout(end2,1500);
+    }else{
+      beep(1400,.08,'square',.1);setTimeout(()=>beep(1800,.12,'triangle',.1),90);say('SAFE!',true);
+      S2.safe[i]++;S2.n[i]=Math.min(6,S2.n[i]+1);
+      $('hint2').textContent=S2.names[i]+' のリボルバーに弾が1発ふえた!('+S2.n[i]+'/6)';
+      
+      setTimeout(()=>{S2.busy=false;upd2()},900);
+    }
+  },600);
+}
+function end2(){
+  $('app').classList.remove('shake');
+  $('loser2').textContent=S2.names[S2.loser];
+  $('stats2').textContent='全'+S2.t+'ターンで決着';
+  const box=$('tbl2');box.innerHTML='';
+  S2.names.forEach((nm,i)=>{const d=document.createElement('div');d.style.padding='4px 0';d.textContent=(i===S2.loser?'💥 ':'・')+nm+':セーフ '+S2.safe[i]+'回 / 最後の弾 '+S2.n[i]+'/6';box.appendChild(d)});
+  show('s-result2');
+}
+$('m1').onclick=()=>show('s-setup');$('m2').onclick=()=>show('s-setup2');
+$('back1').onclick=()=>show('s-menu');$('back2').onclick=()=>show('s-menu');
+$('start2').onclick=start2;$('fire2').onclick=fire2;$('again2').onclick=start2;
+$('menu2').onclick=()=>show('s-menu');
+$('toMenu2').onclick=()=>{if(!S2.busy)show('s-menu')};
+buildSetup();buildSetup2();
+</script>
+</body>
+</html>
